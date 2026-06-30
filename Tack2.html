@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyInk – B&W</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <!-- Cropper.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.css">
+  <style>
+    /* ── reset & base ── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    :root {
+      --bg: #0b0b0b;
+      --surface: #1a1a1a;
+      --surface2: #262626;
+      --surface3: #2e2e2e;
+      --border: #3a3a3a;
+      --text: #eeeeee;
+      --text-secondary: #aaaaaa;
+      --text-muted: #6e6e6e;
+      --accent: #ffffff;
+      --accent-soft: #cccccc;
+      --gold: #dddddd;
+      --red: #cc7777;
+      --red-hover: #dd8888;
+      --red-dark: #994444;
+      --shadow: rgba(0, 0, 0, 0.6);
+      --sidebar-width: 280px;
+      --settings-width: 340px;
+    }
+    html,
+    body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      padding: 16px 28px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      position: relative;
+      z-index: 10;
+    }
+    header h1 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+    header h1 span {
+      color: var(--accent-soft);
+      font-weight: 300;
+    }
+    .header-sub {
+      font-size: 12px;
+      color: var(--text-secondary);
+      font-weight: 300;
+    }
+    .total-badge {
+      margin-left: auto;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 16px;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      color: var(--accent-soft);
+    }
+    .total-badge strong {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--gold);
+      margin-right: 4px;
+    }
+
+    /* ── USER BUTTON ── */
+    .user-btn {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      text-transform: uppercase;
+      overflow: hidden;
+      position: relative;
+    }
+    .user-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-btn:hover {
+      border-color: var(--accent-soft);
+      background: var(--surface2);
+    }
+    .user-btn.active {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    /* ── SETTINGS BUTTON ── */
+    .settings-btn {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      transition: all .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .settings-btn:hover {
+      border-color: var(--accent-soft);
+      background: var(--surface2);
+    }
+    .settings-btn.active {
+      border-color: var(--accent);
+      background: var(--surface2);
+    }
+
+    /* ── USER SIDEBAR (left) ── */
+    .user-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: var(--sidebar-width);
+      height: 100%;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+      z-index: 100;
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    .user-sidebar.open {
+      transform: translateX(0);
+    }
+    .user-sidebar-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .user-sidebar-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .user-sidebar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .user-sidebar-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .close-sidebar-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      transition: color .15s;
+      line-height: 1;
+    }
+    .close-sidebar-btn:hover {
+      color: var(--text);
+    }
+
+    .user-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .user-list-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+      border: 1px solid transparent;
+      position: relative;
+    }
+    .user-list-item:hover {
+      background: var(--surface2);
+    }
+    .user-list-item.active {
+      background: var(--surface2);
+      border-color: var(--border);
+    }
+    .user-list-item .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      text-transform: uppercase;
+      overflow: hidden;
+    }
+    .user-list-item .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .user-list-item .uname {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      flex: 1;
+    }
+    .user-list-item .uhours {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+    .user-list-item .uhours strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* ── BEAUTIFUL DELETE BUTTON ── */
+    .delete-user-btn-small {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: all .2s ease;
+      line-height: 1;
+      font-size: 14px;
+      opacity: 0;
+      transform: scale(0.8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+    }
+    .user-list-item:hover .delete-user-btn-small {
+      opacity: 0.6;
+      transform: scale(1);
+    }
+    .delete-user-btn-small:hover {
+      opacity: 1 !important;
+      color: var(--red);
+      background: rgba(204, 119, 119, 0.12);
+      transform: scale(1.05);
+    }
+    .delete-user-btn-small:active {
+      transform: scale(0.9);
+    }
+    .delete-user-btn-small svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .add-user-row {
+      display: flex;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .add-user-row input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 12px;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .add-user-row input:focus {
+      border-color: var(--accent-soft);
+    }
+    .add-user-row button {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 14px;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      font-size: 13px;
+    }
+    .add-user-row button:hover {
+      background: var(--surface2);
+    }
+
+    /* ── SETTINGS PANEL (right) ── */
+    .settings-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: var(--settings-width);
+      height: 100%;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      transform: translateX(100%);
+      transition: transform .25s cubic-bezier(.4, 0, .2, 1);
+      z-index: 100;
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+    .settings-panel.open {
+      transform: translateX(0);
+    }
+    .settings-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.6);
+      z-index: 99;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .25s;
+    }
+    .settings-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .settings-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .close-settings-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      transition: color .15s;
+      line-height: 1;
+    }
+    .close-settings-btn:hover {
+      color: var(--text);
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .settings-section label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .settings-section input[type="text"],
+    .settings-section textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .settings-section input[type="text"]:focus,
+    .settings-section textarea:focus {
+      border-color: var(--accent-soft);
+    }
+    .settings-section textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+    .settings-section .save-btn {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+      font-size: 13px;
+    }
+    .settings-section .save-btn:hover {
+      background: var(--surface2);
+    }
+
+    .avatar-upload {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .avatar-upload .preview {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-upload .preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .avatar-upload input[type="file"] {
+      display: none;
+    }
+    .avatar-upload .upload-label {
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 16px;
+      color: var(--text);
+      font-size: 13px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+    .avatar-upload .upload-label:hover {
+      background: var(--surface2);
+    }
+    .avatar-upload .remove-avatar {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      padding: 4px 8px;
+      transition: color .15s;
+    }
+    .avatar-upload .remove-avatar:hover {
+      color: var(--red);
+    }
+
+    /* ── BEAUTIFUL DELETE BUTTON (settings) ── */
+    .delete-user-btn {
+      width: 100%;
+      background: transparent;
+      border: 1.5px solid var(--red);
+      border-radius: 10px;
+      padding: 12px 20px;
+      color: var(--red);
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .25s ease;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-family: 'Space Grotesk', sans-serif;
+      letter-spacing: 0.3px;
+    }
+    .delete-user-btn:hover {
+      background: var(--red);
+      color: var(--bg);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 20px rgba(204, 119, 119, 0.25);
+    }
+    .delete-user-btn:active {
+      transform: scale(0.97);
+    }
+    .delete-user-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      stroke-width: 2;
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: transform .25s ease;
+    }
+    .delete-user-btn:hover svg {
+      transform: rotate(5deg) scale(1.05);
+    }
+
+    /* ── CROP MODAL ── */
+    .crop-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.85);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 20px;
+    }
+    .crop-modal.open {
+      display: flex;
+    }
+    .crop-modal .crop-container {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      border: 1px solid var(--border);
+    }
+    .crop-modal .crop-container .crop-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .crop-modal .crop-container .crop-header h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .crop-modal .crop-container .crop-header button {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      transition: color .15s;
+    }
+    .crop-modal .crop-container .crop-header button:hover {
+      color: var(--text);
+    }
+    .crop-modal .crop-container .img-container {
+      max-height: 400px;
+      overflow: hidden;
+      border-radius: 8px;
+      background: var(--bg);
+    }
+    .crop-modal .crop-container .img-container img {
+      max-width: 100%;
+      display: block;
+    }
+    .crop-modal .crop-container .crop-actions {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+    }
+    .crop-modal .crop-container .crop-actions button {
+      padding: 8px 20px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--surface3);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 600;
+      transition: background .15s;
+      font-size: 13px;
+    }
+    .crop-modal .crop-container .crop-actions button:hover {
+      background: var(--surface2);
+    }
+    .crop-modal .crop-container .crop-actions button.primary {
+      background: var(--surface3);
+      border-color: var(--accent-soft);
+    }
+    .crop-modal .crop-container .crop-actions button.primary:hover {
+      background: var(--surface2);
+    }
+
+    /* ── TABS ── */
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 16px 36px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .tab {
+      background: none;
+      border: none;
+      color: var(--text-secondary);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 8px 8px 0 0;
+      cursor: pointer;
+      transition: all .15s;
+      border: 1px solid transparent;
+      border-bottom: none;
+    }
+    .tab:hover {
+      color: var(--text);
+    }
+    .tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      border-color: var(--border);
+      border-bottom-color: var(--surface);
+    }
+    .tab-this-month {
+      margin-left: auto;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+      align-self: center;
+      margin-bottom: 2px;
+    }
+    .tab-this-month:hover {
+      background: var(--surface2);
+    }
+    .tab-this-month:active {
+      transform: scale(.97);
+    }
+
+    /* ── PAGES ── */
+    .page {
+      display: none;
+    }
+    .page.active {
+      display: block;
+    }
+
+    /* ═══ OVERVIEW PAGE ═══ */
+    .overview-page {
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      background: var(--bg);
+    }
+
+    .year-nav {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .year-nav h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .nav-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all .15s;
+    }
+    .nav-btn:hover {
+      color: var(--text);
+      border-color: var(--accent-soft);
+    }
+
+    .months-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .month-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      transition: border-color .15s, transform .15s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .month-card:hover {
+      border-color: var(--accent-soft);
+      transform: translateY(-2px);
+    }
+    .month-card.current-month {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .month-card.empty {
+      opacity: .45;
+    }
+    .mc-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .mc-name {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .mc-total {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold);
+    }
+    .mc-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .mc-chart {
+      height: 56px;
+      position: relative;
+    }
+    .mc-chart canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .annual-summary {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 24px;
+    }
+    .ann-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .ann-stat .val {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .ann-stat .lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .ann-divider {
+      width: 1px;
+      background: var(--border);
+      margin: 0 4px;
+    }
+
+    /* ═══ DETAIL PAGE ═══ */
+    .detail-page {
+      display: grid;
+      grid-template-columns: 290px 1fr;
+      background: var(--bg);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 24px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-height: calc(100vh - 120px);
+      background: var(--surface);
+    }
+    .month-nav-detail {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .month-nav-detail h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .log-section label {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .log-section input[type="date"],
+    .log-section input[type="number"],
+    .log-section input[type="text"] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 13px;
+      color: var(--text);
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+      transition: border-color .15s;
+      color-scheme: dark;
+    }
+    .log-section input:focus {
+      border-color: var(--accent-soft);
+    }
+    .log-btn {
+      width: 100%;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s, transform .1s;
+    }
+    .log-btn:hover {
+      background: var(--surface2);
+    }
+    .log-btn:active {
+      transform: scale(.98);
+    }
+
+    .entries-section h3 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 280px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--surface3) transparent;
+    }
+    .entry-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 8px 11px;
+    }
+    .entry-day {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--accent-soft);
+      line-height: 1;
+      min-width: 30px;
+    }
+    .entry-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .entry-label {
+      font-size: 12px;
+      color: var(--text);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .entry-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .entry-hrs-badge {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold);
+    }
+    .delete-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      transition: color .1s;
+      line-height: 1;
+    }
+    .delete-btn:hover {
+      color: var(--red);
+    }
+
+    .graph-panel {
+      padding: 28px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      background: var(--bg);
+    }
+    .graph-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .graph-header h2 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+    .graph-header h2 em {
+      font-style: normal;
+      color: var(--accent-soft);
+    }
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .stat-chip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .stat-chip strong {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      margin-right: 3px;
+    }
+    .chart-container {
+      flex: 1;
+      position: relative;
+      min-height: 320px;
+    }
+    canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .goal-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 18px;
+      flex-wrap: wrap;
+    }
+    .goal-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      min-width: 90px;
+    }
+    .goal-label span {
+      display: block;
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .progress-bar {
+      flex: 1;
+      min-width: 80px;
+      height: 7px;
+      background: var(--surface2);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--accent-soft);
+      border-radius: 4px;
+      transition: width .6s cubic-bezier(.4, 0, .2, 1);
+    }
+    .goal-pct {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--gold);
+      min-width: 36px;
+      text-align: right;
+    }
+    .goal-input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .goal-input-wrap input {
+      width: 58px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 4px 7px;
+      color: var(--text);
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+      outline: none;
+      color-scheme: dark;
+    }
+    .goal-input-wrap span {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 13px;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all .25s;
+      pointer-events: none;
+      z-index: 200;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media(max-width:820px) {
+      .detail-page {
+        grid-template-columns: 1fr;
+      }
+      .sidebar {
+        min-height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .months-grid {
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      }
+      .graph-panel {
+        padding: 20px 18px;
+      }
+      header {
+        padding: 16px 18px;
+      }
+      .tabs {
+        padding: 12px 18px 0;
+      }
+      .overview-page {
+        padding: 20px 18px;
+      }
+      :root {
+        --sidebar-width: 280px;
+        --settings-width: 300px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ USER SIDEBAR (left) ═══ -->
+  <div class="user-sidebar-overlay" id="userOverlay"></div>
+  <div class="user-sidebar" id="userSidebar">
+    <div class="user-sidebar-header">
+      <h2>👤 Users</h2>
+      <button class="close-sidebar-btn" id="closeSidebar">✕</button>
+    </div>
+    <div class="user-list" id="userList"></div>
+    <div class="add-user-row">
+      <input type="text" id="newUserName" placeholder="Name..." maxlength="20">
+      <button id="addUserBtn">+ Add</button>
+    </div>
+  </div>
+
+  <!-- ═══ SETTINGS PANEL (right) ═══ -->
+  <div class="settings-overlay" id="settingsOverlay"></div>
+  <div class="settings-panel" id="settingsPanel">
+    <div class="settings-header">
+      <h2>⚙️ Settings</h2>
+      <button class="close-settings-btn" id="closeSettings">✕</button>
+    </div>
+
+    <div class="settings-section">
+      <label>Profile Picture</label>
+      <div class="avatar-upload">
+        <div class="preview" id="settingsAvatarPreview">U</div>
+        <input type="file" id="avatarInput" accept="image/*">
+        <label class="upload-label" for="avatarInput">Upload</label>
+        <button class="remove-avatar" id="removeAvatarBtn">Remove</button>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <label>Display Name</label>
+      <input type="text" id="settingsName" placeholder="Your name...">
+    </div>
+
+    <div class="settings-section">
+      <label>Description / Bio</label>
+      <textarea id="settingsBio" placeholder="Tell us about yourself..."></textarea>
+    </div>
+
+    <div class="settings-section">
+      <button class="save-btn" id="saveSettingsBtn">💾 Save Changes</button>
+    </div>
+
+    <div class="delete-user-section">
+      <button class="delete-user-btn" id="deleteUserBtn">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        Delete this user
+      </button>
+    </div>
+  </div>
+
+  <!-- ═══ CROP MODAL ═══ -->
+  <div class="crop-modal" id="cropModal">
+    <div class="crop-container">
+      <div class="crop-header">
+        <h3>✂️ Crop Image</h3>
+        <button id="closeCropBtn">✕</button>
+      </div>
+      <div class="img-container">
+        <img id="cropImage" src="" alt="Crop">
+      </div>
+      <div class="crop-actions">
+        <button id="cancelCropBtn">Cancel</button>
+        <button class="primary" id="cropConfirmBtn">✓ Crop & Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ HEADER ═══ -->
+  <header>
+    <button class="user-btn" id="userBtn">U</button>
+    <button class="settings-btn" id="settingsBtn">⚙️</button>
+    <h1>Study<span>Ink</span></h1>
+    <span class="header-sub">B&W · focus</span>
+    <div class="total-badge"><strong id="totalHrs">0</strong> hrs this month</div>
+  </header>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="overview">📅 All Months</button>
+    <button class="tab" data-tab="detail" id="detailTab">📈 Month Detail</button>
+    <button class="tab-this-month" id="thisMonthBtn">⚡ This Month</button>
+  </div>
+
+  <!-- ══ OVERVIEW PAGE ══ -->
+  <div class="page active" id="overview-page">
+    <div class="overview-page">
+      <div class="annual-summary" id="annualSummary"></div>
+      <div>
+        <div class="year-nav" style="margin-bottom:16px">
+          <button class="nav-btn" id="prevYear">‹</button>
+          <h2 id="yearTitle"></h2>
+          <button class="nav-btn" id="nextYear">›</button>
+        </div>
+        <div class="months-grid" id="monthsGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ DETAIL PAGE ══ -->
+  <div class="page" id="detail-page">
+    <div class="detail-page">
+      <aside class="sidebar">
+        <div class="month-nav-detail">
+          <button class="nav-btn" id="prevMonth">‹</button>
+          <h2 id="monthTitle"></h2>
+          <button class="nav-btn" id="nextMonth">›</button>
+        </div>
+        <div class="log-section">
+          <label>Date</label>
+          <input type="date" id="logDate">
+          <label>Subject / Task</label>
+          <input type="text" id="logLabel" placeholder="e.g. Calculus, History…">
+          <label>Hours Studied</label>
+          <input type="number" id="logHours" min="0.5" max="24" step="0.5" placeholder="e.g. 2.5">
+          <button class="log-btn" id="logBtn">Log Session</button>
+        </div>
+        <div class="entries-section">
+          <h3>Sessions</h3>
+          <div class="entry-list" id="entryList"></div>
+        </div>
+      </aside>
+      <section class="graph-panel">
+        <div class="graph-header">
+          <h2>Daily Hours — <em id="graphMonth"></em></h2>
+          <div class="stats-row" id="statsRow"></div>
+        </div>
+        <div class="chart-container"><canvas id="studyChart"></canvas></div>
+        <div class="goal-row">
+          <div class="goal-label">Monthly Goal<span id="goalLabel">0 / 0 hrs</span></div>
+          <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+          <div class="goal-pct" id="goalPct">0%</div>
+          <div class="goal-input-wrap">
+            <input type="number" id="goalInput" min="1" value="60">
+            <span>hrs goal</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js">
+  </script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js">
+  </script>
+  <script>
+    (() => {
+      const now = new Date();
+      let viewYear = now.getFullYear();
+      let viewMonth = now.getMonth();
+      let overviewYear = now.getFullYear();
+
+      // ── User system ──
+      let users = JSON.parse(localStorage.getItem('studyInkUsers') || '["You"]');
+      let currentUser = localStorage.getItem('studyInkCurrentUser') || 'You';
+      if (!users.includes(currentUser)) {
+        currentUser = users[0] || 'You';
+        if (!users.includes(currentUser)) { users.push(currentUser);
+          saveUsers(); }
+      }
+
+      let userMeta = JSON.parse(localStorage.getItem('studyInkUserMeta') || '{}');
+      if (!userMeta[currentUser]) {
+        userMeta[currentUser] = { name: currentUser, bio: '', avatar: null };
+      }
+
+      let allSessions = JSON.parse(localStorage.getItem('studyInkAllSessions') || '{}');
+      if (!allSessions[currentUser]) allSessions[currentUser] = [];
+
+      let goalHours = parseInt(localStorage.getItem('studyInkGoal') || '60');
+      let detailChart = null;
+      const miniCharts = {};
+      let cropper = null;
+      let tempImageData = null;
+      let pendingFile = null;
+
+      const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October',
+        'November', 'December'
+      ];
+
+      // ── DOM refs ──
+      const totalHrs = document.getElementById('totalHrs');
+      const monthTitle = document.getElementById('monthTitle');
+      const graphMonth = document.getElementById('graphMonth');
+      const logDate = document.getElementById('logDate');
+      const logLabel = document.getElementById('logLabel');
+      const logHours = document.getElementById('logHours');
+      const logBtn = document.getElementById('logBtn');
+      const entryList = document.getElementById('entryList');
+      const statsRow = document.getElementById('statsRow');
+      const progressFill = document.getElementById('progressFill');
+      const goalPct = document.getElementById('goalPct');
+      const goalLabel = document.getElementById('goalLabel');
+      const goalInput = document.getElementById('goalInput');
+      const toast = document.getElementById('toast');
+      const yearTitle = document.getElementById('yearTitle');
+      const monthsGrid = document.getElementById('monthsGrid');
+      const annualSummary = document.getElementById('annualSummary');
+
+      // User sidebar
+      const userBtn = document.getElementById('userBtn');
+      const userSidebar = document.getElementById('userSidebar');
+      const userOverlay = document.getElementById('userOverlay');
+      const closeSidebar = document.getElementById('closeSidebar');
+      const userList = document.getElementById('userList');
+      const newUserName = document.getElementById('newUserName');
+      const addUserBtn = document.getElementById('addUserBtn');
+
+      // Settings panel
+      const settingsBtn = document.getElementById('settingsBtn');
+      const settingsPanel = document.getElementById('settingsPanel');
+      const settingsOverlay = document.getElementById('settingsOverlay');
+      const closeSettings = document.getElementById('closeSettings');
+      const settingsName = document.getElementById('settingsName');
+      const settingsBio = document.getElementById('settingsBio');
+      const settingsAvatarPreview = document.getElementById('settingsAvatarPreview');
+      const avatarInput = document.getElementById('avatarInput');
+      const removeAvatarBtn = document.getElementById('removeAvatarBtn');
+      const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+      const deleteUserBtn = document.getElementById('deleteUserBtn');
+
+      // Crop modal
+      const cropModal = document.getElementById('cropModal');
+      const cropImage = document.getElementById('cropImage');
+      const closeCropBtn = document.getElementById('closeCropBtn');
+      const cancelCropBtn = document.getElementById('cancelCropBtn');
+      const cropConfirmBtn = document.getElementById('cropConfirmBtn');
+
+      goalInput.value = goalHours;
+      logDate.value = now.toISOString().split('T')[0];
+      updateUserButton();
+
+      // ── User helpers ──
+      function getSessions(user) {
+        if (!allSessions[user]) allSessions[user] = [];
+        return allSessions[user];
+      }
+
+      function saveSessions() {
+        localStorage.setItem('studyInkAllSessions', JSON.stringify(allSessions));
+      }
+
+      function saveUsers() {
+        localStorage.setItem('studyInkUsers', JSON.stringify(users));
+        localStorage.setItem('studyInkCurrentUser', currentUser);
+      }
+
+      function saveMeta() {
+        localStorage.setItem('studyInkUserMeta', JSON.stringify(userMeta));
+      }
+
+      function getUserMeta(user) {
+        if (!userMeta[user]) {
+          userMeta[user] = { name: user, bio: '', avatar: null };
+        }
+        return userMeta[user];
+      }
+
+      function updateUserButton() {
+        const meta = getUserMeta(currentUser);
+        const displayName = meta.name || currentUser;
+        if (meta.avatar) {
+          userBtn.innerHTML = `<img src="${meta.avatar}" alt="${displayName}">`;
+        } else {
+          userBtn.textContent = displayName.charAt(0).toUpperCase();
+        }
+        // Update settings panel preview
+        if (meta.avatar) {
+          settingsAvatarPreview.innerHTML = `<img src="${meta.avatar}" alt="avatar">`;
+        } else {
+          settingsAvatarPreview.textContent = (meta.name || currentUser).charAt(0).toUpperCase();
+        }
+        settingsName.value = meta.name || currentUser;
+        settingsBio.value = meta.bio || '';
+      }
+
+      function getCurrentSessions() { return getSessions(currentUser) }
+
+      function daysInMonth(y, m) { return new Date(y, m + 1, 0).getDate() }
+
+      function keyFor(y, m) { return `${y}-${String(m+1).padStart(2,'0')}` }
+
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => toast.classList.remove('show'), 2500)
+      }
+
+      function getMonthSessions(user, y, m) {
+        return getSessions(user).filter(s => s.date.startsWith(keyFor(y, m)))
+      }
+
+      function getDailyMap(user, y, m) {
+        const map = {};
+        getMonthSessions(user, y, m).forEach(s => {
+          const d = parseInt(s.date.split('-')[2]);
+          map[d] = (map[d] || 0) + s.hours;
+        });
+        return map;
+      }
+
+      function monthTotal(user, y, m) {
+        return getMonthSessions(user, y, m).reduce((a, s) => a + s.hours, 0)
+      }
+
+      function save() { saveSessions();
+        saveUsers();
+        saveMeta() }
+
+      function fmtH(h) { return h % 1 === 0 ? h : h.toFixed(1) }
+
+      // ── Tab switching ──
+      document.querySelectorAll('.tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+          document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById(btn.dataset.tab + '-page').classList.add('active');
+          if (btn.dataset.tab === 'overview') renderOverview();
+          if (btn.dataset.tab === 'detail') renderDetail();
+        });
+      });
+
+      document.getElementById('thisMonthBtn').addEventListener('click', () => {
+        viewYear = now.getFullYear();
+        viewMonth = now.getMonth();
+        document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+        document.getElementById('detailTab').classList.add('active');
+        document.getElementById('detail-page').classList.add('active');
+        renderDetail();
+      });
+
+      // ── User sidebar events ──
+      function toggleSidebar(open) {
+        userSidebar.classList.toggle('open', open);
+        userOverlay.classList.toggle('open', open);
+        if (open) renderUserList();
+      }
+
+      userBtn.addEventListener('click', () => toggleSidebar(true));
+      closeSidebar.addEventListener('click', () => toggleSidebar(false));
+      userOverlay.addEventListener('click', () => toggleSidebar(false));
+
+      function deleteUserFromList(user) {
+        if (users.length <= 1) {
+          showToast('Cannot delete the last user.');
+          return;
+        }
+        if (user === currentUser) {
+          showToast('Switch to another user first.');
+          return;
+        }
+        const meta = getUserMeta(user);
+        const displayName = meta.name || user;
+        if (confirm(`Delete user "${displayName}" and all their study sessions?`)) {
+          const idx = users.indexOf(user);
+          if (idx !== -1) users.splice(idx, 1);
+          delete allSessions[user];
+          delete userMeta[user];
+          saveUsers();
+          saveSessions();
+          saveMeta();
+          renderUserList();
+          renderDetail();
+          renderOverview();
+          showToast(`User "${displayName}" deleted.`);
+        }
+      }
+
+      function renderUserList() {
+        let html = '';
+        users.forEach(u => {
+          const total = getSessions(u).reduce((a, s) => a + s.hours, 0);
+          const isActive = u === currentUser;
+          const meta = getUserMeta(u);
+          const displayName = meta.name || u;
+          html += `
+              <div class="user-list-item ${isActive?'active':''}" data-user="${u}">
+                <div class="avatar">${meta.avatar ? `<img src="${meta.avatar}" alt="${displayName}">` : displayName.charAt(0).toUpperCase()}</div>
+                <div class="uname">${displayName}</div>
+                <div class="uhours"><strong>${fmtH(total)}</strong>h</div>
+                <button class="delete-user-btn-small" data-user="${u}" title="Delete ${displayName}">
+                  <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                </button>
+              </div>
+            `;
+        });
+        userList.innerHTML = html;
+
+        userList.querySelectorAll('.user-list-item').forEach(el => {
+          el.addEventListener('click', (e) => {
+            if (e.target.closest('.delete-user-btn-small')) return;
+            const user = el.dataset.user;
+            if (user !== currentUser) {
+              currentUser = user;
+              saveUsers();
+              updateUserButton();
+              renderDetail();
+              renderOverview();
+              toggleSidebar(false);
+              const meta = getUserMeta(user);
+              showToast(`Switched to ${meta.name || user}`);
+            } else {
+              toggleSidebar(false);
+            }
+          });
+        });
+
+        userList.querySelectorAll('.delete-user-btn-small').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const user = btn.dataset.user;
+            deleteUserFromList(user);
+          });
+        });
+      }
+
+      addUserBtn.addEventListener('click', () => {
+        const name = newUserName.value.trim();
+        if (!name) { showToast('Enter a name.'); return }
+        if (users.includes(name)) { showToast('User already exists.'); return }
+        users.push(name);
+        if (!allSessions[name]) allSessions[name] = [];
+        if (!userMeta[name]) userMeta[name] = { name: name, bio: '', avatar: null };
+        saveUsers();
+        saveSessions();
+        saveMeta();
+        newUserName.value = '';
+        renderUserList();
+        showToast(`Added user: ${name}`);
+      });
+
+      newUserName.addEventListener('keydown', e => { if (e.key === 'Enter') addUserBtn.click() });
+
+      // ── Crop functionality ──
+      function openCropModal(imageSrc) {
+        cropModal.classList.add('open');
+        cropImage.src = imageSrc;
+        cropImage.onload = function() {
+          if (cropper) cropper.destroy();
+          cropper = new Cropper(cropImage, {
+            aspectRatio: 1,
+            viewMode: 1,
+            dragMode: 'move',
+            autoCropArea: 0.8,
+            cropBoxMovable: true,
+            cropBoxResizable: true,
+            background: false,
+          });
+        };
+        if (cropImage.complete) {
+          cropImage.onload();
+        }
+      }
+
+      function closeCropModal() {
+        cropModal.classList.remove('open');
+        if (cropper) {
+          cropper.destroy();
+          cropper = null;
+        }
+        cropImage.src = '';
+        cropImage.onload = null;
+        pendingFile = null;
+      }
+
+      closeCropBtn.addEventListener('click', closeCropModal);
+      cancelCropBtn.addEventListener('click', closeCropModal);
+      cropModal.addEventListener('click', (e) => {
+        if (e.target === cropModal) closeCropModal();
+      });
+
+      cropConfirmBtn.addEventListener('click', () => {
+        if (!cropper) return;
+        try {
+          const canvas = cropper.getCroppedCanvas({
+            width: 200,
+            height: 200,
+            imageSmoothingEnabled: true,
+            imageSmoothingQuality: 'high',
+          });
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+          tempImageData = dataUrl;
+          settingsAvatarPreview.innerHTML = `<img src="${dataUrl}" alt="avatar">`;
+          closeCropModal();
+          showToast('Image cropped! Click "Save Changes" to apply.');
+        } catch (err) {
+          showToast('Error cropping image. Please try again.');
+          console.error(err);
+        }
+      });
+
+      avatarInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('Please select an image file.');
+          avatarInput.value = '';
+          return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+          showToast('Image too large. Please select an image under 5MB.');
+          avatarInput.value = '';
+          return;
+        }
+        pendingFile = file;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const dataUrl = ev.target.result;
+            openCropModal(dataUrl);
+          } catch (err) {
+            showToast('Error loading image. Please try again.');
+            console.error(err);
+          }
+        };
+        reader.onerror = () => {
+          showToast('Error reading file. Please try again.');
+        };
+        reader.readAsDataURL(file);
+      });
+
+      removeAvatarBtn.addEventListener('click', () => {
+        const meta = getUserMeta(currentUser);
+        meta.avatar = null;
+        tempImageData = null;
+        pendingFile = null;
+        saveMeta();
+        updateUserButton();
+        settingsAvatarPreview.textContent = (meta.name || currentUser).charAt(0).toUpperCase();
+        showToast('Avatar removed');
+      });
+
+      // ── Settings panel events ──
+      function toggleSettings(open) {
+        settingsPanel.classList.toggle('open', open);
+        settingsOverlay.classList.toggle('open', open);
+        if (open) {
+          const meta = getUserMeta(currentUser);
+          settingsName.value = meta.name || currentUser;
+          settingsBio.value = meta.bio || '';
+          if (meta.avatar) {
+            settingsAvatarPreview.innerHTML = `<img src="${meta.avatar}" alt="avatar">`;
+          } else {
+            settingsAvatarPreview.textContent = (meta.name || currentUser).charAt(0).toUpperCase();
+          }
+          tempImageData = null;
+        }
+      }
+
+      settingsBtn.addEventListener('click', () => toggleSettings(true));
+      closeSettings.addEventListener('click', () => toggleSettings(false));
+      settingsOverlay.addEventListener('click', () => toggleSettings(false));
+
+      saveSettingsBtn.addEventListener('click', () => {
+        const meta = getUserMeta(currentUser);
+        const newName = settingsName.value.trim() || currentUser;
+        const bio = settingsBio.value.trim();
+
+        if (newName !== currentUser && users.includes(newName)) {
+          showToast('Name already taken by another user.');
+          return;
+        }
+
+        if (tempImageData) {
+          meta.avatar = tempImageData;
+          tempImageData = null;
+        }
+
+        if (newName !== currentUser) {
+          const idx = users.indexOf(currentUser);
+          if (idx !== -1) users[idx] = newName;
+          if (allSessions[newName]) {
+            allSessions[newName] = [...allSessions[newName], ...allSessions[currentUser]];
+          } else {
+            allSessions[newName] = allSessions[currentUser];
+          }
+          delete allSessions[currentUser];
+          userMeta[newName] = userMeta[currentUser];
+          delete userMeta[currentUser];
+          currentUser = newName;
+        }
+
+        meta.name = newName;
+        meta.bio = bio;
+        saveMeta();
+        saveUsers();
+        saveSessions();
+        updateUserButton();
+        renderUserList();
+        showToast('Settings saved!');
+        toggleSettings(false);
+        renderDetail();
+        renderOverview();
+      });
+
+      deleteUserBtn.addEventListener('click', () => {
+        if (users.length <= 1) {
+          showToast('Cannot delete the last user.');
+          return;
+        }
+        const displayName = getUserMeta(currentUser).name || currentUser;
+        if (confirm(`Delete user "${displayName}" and all their study sessions?`)) {
+          const idx = users.indexOf(currentUser);
+          if (idx !== -1) users.splice(idx, 1);
+          delete allSessions[currentUser];
+          delete userMeta[currentUser];
+          currentUser = users[0];
+          saveUsers();
+          saveSessions();
+          saveMeta();
+          updateUserButton();
+          renderUserList();
+          toggleSettings(false);
+          renderDetail();
+          renderOverview();
+          showToast(`User "${displayName}" deleted. Switched to ${getUserMeta(currentUser).name || currentUser}`);
+        }
+      });
+
+      // ═══ OVERVIEW ═══
+      function renderOverview() {
+        yearTitle.textContent = overviewYear;
+
+        let annTotal = 0,
+          annDays = 0,
+          annBest = 0,
+          activeMo = 0;
+        for (let m = 0; m < 12; m++) {
+          const t = monthTotal(currentUser, overviewYear, m);
+          if (t > 0) { annTotal += t;
+            activeMo++; }
+          const dm = getDailyMap(currentUser, overviewYear, m);
+          const vals = Object.values(dm);
+          annDays += vals.length;
+          if (vals.length) annBest = Math.max(annBest, ...vals);
+        }
+        annualSummary.innerHTML = `
+            <div class="ann-stat"><div class="val">${fmtH(annTotal)}</div><div class="lbl">Total Hours</div></div>
+            <div class="ann-divider"></div>
+            <div class="ann-stat"><div class="val">${activeMo}</div><div class="lbl">Active Months</div></div>
+            <div class="ann-divider"></div>
+            <div class="ann-stat"><div class="val">${annDays}</div><div class="lbl">Study Days</div></div>
+            <div class="ann-divider"></div>
+            <div class="ann-stat"><div class="val">${fmtH(annBest)}</div><div class="lbl">Best Day</div></div>
+            <div class="ann-divider"></div>
+            <div class="ann-stat"><div class="val">${annDays?fmtH(+(annTotal/annDays).toFixed(1)):0}</div><div class="lbl">Avg / Day</div></div>
+          `;
+
+        Object.values(miniCharts).forEach(c => c.destroy());
+        for (const k in miniCharts) delete miniCharts[k];
+
+        monthsGrid.innerHTML = '';
+        for (let m = 0; m < 12; m++) {
+          const total = monthTotal(currentUser, overviewYear, m);
+          const dm = getDailyMap(currentUser, overviewYear, m);
+          const days = daysInMonth(overviewYear, m);
+          const isCurrent = overviewYear === now.getFullYear() && m === now.getMonth();
+          const isEmpty = total === 0;
+
+          const card = document.createElement('div');
+          card.className = 'month-card' + (isCurrent ? ' current-month' : '') + (isEmpty ? ' empty' : '');
+          card.innerHTML = `
+              <div class="mc-header">
+                <div class="mc-name">${MONTHS[m]}${isCurrent?'<span style="font-size:10px;color:var(--accent-soft);margin-left:6px">● now</span>':''}</div>
+                <div class="mc-total">${isEmpty?'—':fmtH(total)+'h'}</div>
+              </div>
+              <div class="mc-sub">${isEmpty?'No sessions yet':`${Object.keys(dm).length} day${Object.keys(dm).length!==1?'s':''} studied`}</div>
+              <div class="mc-chart"><canvas id="mini-${m}"></canvas></div>
+            `;
+          card.addEventListener('click', () => {
+            viewYear = overviewYear;
+            viewMonth = m;
+            document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('detailTab').classList.add('active');
+            document.getElementById('detail-page').classList.add('active');
+            renderDetail();
+          });
+          monthsGrid.appendChild(card);
+
+          requestAnimationFrame(() => {
+            const ctx = document.getElementById(`mini-${m}`);
+            if (!ctx) return;
+            const labels = Array.from({ length: days }, (_, i) => i + 1);
+            const data = labels.map(d => dm[d] || null);
+            miniCharts[m] = new Chart(ctx, {
+              type: 'line',
+              data: {
+                labels,
+                datasets: [{
+                  data,
+                  borderColor: isCurrent ? '#cccccc' : '#6e6e6e',
+                  borderWidth: 1.5,
+                  pointRadius: 0,
+                  tension: 0.4,
+                  fill: true,
+                  backgroundColor: isCurrent ? 'rgba(200,200,200,0.15)' : 'rgba(100,100,100,0.08)',
+                  spanGaps: false
+                }]
+              },
+              options: {
+                animation: { duration: 600 },
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false }, tooltip: { enabled: false } },
+                scales: { x: { display: false }, y: { display: false, min: 0 } }
+              }
+            });
+          });
+        }
+      }
+
+      // ═══ DETAIL ═══
+      function renderDetail() {
+        const label = `${MONTHS[viewMonth]} ${viewYear}`;
+        monthTitle.textContent = label;
+        graphMonth.textContent = label;
+
+        const days = daysInMonth(viewYear, viewMonth);
+        const dm = getDailyMap(currentUser, viewYear, viewMonth);
+        const ms = getMonthSessions(currentUser, viewYear, viewMonth);
+        const total = ms.reduce((a, s) => a + s.hours, 0);
+        totalHrs.textContent = fmtH(total);
+
+        const vals = Object.values(dm);
+        const avg = vals.length ? (total / vals.length) : 0;
+        const best = vals.length ? Math.max(...vals) : 0;
+        const streak = calcStreak(dm);
+        statsRow.innerHTML = `
+            <div class="stat-chip"><strong>${avg.toFixed(1)}</strong> avg/day</div>
+            <div class="stat-chip"><strong>${fmtH(best)}</strong> best day</div>
+            <div class="stat-chip"><strong>${streak}</strong> streak</div>
+          `;
+
+        const pct = Math.min(100, Math.round((total / goalHours) * 100));
+        progressFill.style.width = pct + '%';
+        goalPct.textContent = pct + '%';
+        goalLabel.textContent = `${fmtH(total)} / ${goalHours} hrs`;
+
+        const labels = Array.from({ length: days }, (_, i) => i + 1);
+        const data = labels.map(d => dm[d] || null);
+        renderDetailChart(labels, data);
+        renderEntries(ms);
+      }
+
+      function calcStreak(dm) {
+        const isCurrentMonth = now.getFullYear() === viewYear && now.getMonth() === viewMonth;
+        if (!isCurrentMonth) return '–';
+        let s = 0;
+        for (let d = now.getDate(); d >= 1; d--) { if (dm[d]) s++;
+          else break; }
+        return s;
+      }
+
+      function renderDetailChart(labels, data) {
+        const ctx = document.getElementById('studyChart');
+        if (detailChart) detailChart.destroy();
+        detailChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels,
+            datasets: [{
+              label: 'Hours',
+              data,
+              borderColor: '#cccccc',
+              borderWidth: 2.5,
+              pointBackgroundColor: c => {
+                const v = data[c.dataIndex];
+                if (!v) return 'transparent';
+                return v >= 6 ? '#bbbbbb' : v >= 3 ? '#999999' : '#666666';
+              },
+              pointBorderColor: '#0b0b0b',
+              pointBorderWidth: 2,
+              pointRadius: c => data[c.dataIndex] ? 5 : 0,
+              pointHoverRadius: 7,
+              tension: 0.4,
+              fill: true,
+              backgroundColor: c => {
+                const { ctx: cv, chartArea } = c.chart;
+                if (!chartArea) return 'transparent';
+                const g = cv.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                g.addColorStop(0, 'rgba(200,200,200,0.25)');
+                g.addColorStop(1, 'rgba(200,200,200,0.01)');
+                return g;
+              },
+              spanGaps: false
+            }]
+          },
+          options: {
+            animation: { duration: 800, easing: 'easeInOutQuart' },
+            responsive: true,
+            maintainAspectRatio: false,
+            interaction: { mode: 'index', intersect: false },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: '#1a1a1a',
+                borderColor: 'rgba(200,200,200,0.3)',
+                borderWidth: 1,
+                titleColor: '#cccccc',
+                bodyColor: '#eeeeee',
+                padding: 12,
+                titleFont: { family: 'Space Grotesk', size: 13, weight: '600' },
+                bodyFont: { family: 'Inter', size: 13 },
+                callbacks: {
+                  title: i => `${MONTHS[viewMonth]} ${i[0].label}`,
+                  label: i => i.raw !== null ? ` ${i.raw} hrs studied` : ' No session'
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { color: 'rgba(200,200,200,0.06)' },
+                ticks: { color: '#6e6e6e', font: { family: 'Space Grotesk', size: 11 }, maxTicksLimit: 16,
+                  maxRotation: 0 },
+                border: { display: false }
+              },
+              y: {
+                min: 0,
+                grid: { color: 'rgba(200,200,200,0.08)' },
+                ticks: { color: '#6e6e6e', font: { family: 'Space Grotesk', size: 11 }, stepSize: 1,
+                  callback: v => v + 'h' },
+                border: { display: false }
+              }
+            }
+          }
+        });
+      }
+
+      function renderEntries(ms) {
+        const sorted = [...ms].sort((a, b) => b.date.localeCompare(a.date));
+        if (!sorted.length) {
+          entryList.innerHTML = '<div style="color:var(--text-muted);font-size:12px;padding:8px 0">No sessions logged yet.</div>';
+          return;
+        }
+        entryList.innerHTML = sorted.map(s => {
+          const day = parseInt(s.date.split('-')[2]);
+          return `<div class="entry-item">
+              <div class="entry-day">${String(day).padStart(2,'0')}</div>
+              <div class="entry-info">
+                <div class="entry-label">${s.label||'Study session'}</div>
+                <div class="entry-sub">${s.date}</div>
+              </div>
+              <div class="entry-hrs-badge">${s.hours}h</div>
+              <button class="delete-btn" data-id="${s.id}" title="Delete">×</button>
+            </div>`;
+        }).join('');
+        entryList.querySelectorAll('.delete-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const sessions = getSessions(currentUser);
+            const idx = sessions.findIndex(s => s.id === btn.dataset.id);
+            if (idx !== -1) {
+              sessions.splice(idx, 1);
+              saveSessions();
+              renderDetail();
+              renderOverviewStats();
+            }
+          });
+        });
+      }
+
+      function renderOverviewStats() {
+        const total = monthTotal(currentUser, now.getFullYear(), now.getMonth());
+        totalHrs.textContent = fmtH(total);
+      }
+
+      // ── Events ──
+      logBtn.addEventListener('click', () => {
+        const date = logDate.value;
+        const hours = parseFloat(logHours.value);
+        const label = logLabel.value.trim();
+        if (!date) { showToast('Pick a date first.'); return }
+        if (!hours || hours <= 0) { showToast('Enter valid hours.'); return }
+        const [y, m] = date.split('-').map(Number);
+        const sessions = getSessions(currentUser);
+        sessions.push({ id: Date.now().toString(), date, hours, label: label || 'Study session' });
+        saveSessions();
+        viewYear = y;
+        viewMonth = m - 1;
+        renderDetail();
+        logHours.value = '';
+        logLabel.value = '';
+        showToast(`✓ Logged ${hours}h on ${date}`);
+      });
+
+      document.getElementById('prevMonth').addEventListener('click', () => {
+        viewMonth--;
+        if (viewMonth < 0) { viewMonth = 11;
+          viewYear--; }
+        renderDetail();
+      });
+      document.getElementById('nextMonth').addEventListener('click', () => {
+        viewMonth++;
+        if (viewMonth > 11) { viewMonth = 0;
+          viewYear++; }
+        renderDetail();
+      });
+      document.getElementById('prevYear').addEventListener('click', () => { overviewYear--;
+        renderOverview(); });
+      document.getElementById('nextYear').addEventListener('click', () => { overviewYear++;
+        renderOverview(); });
+
+      goalInput.addEventListener('change', () => {
+        const v = parseInt(goalInput.value);
+        if (v > 0) { goalHours = v;
+          localStorage.setItem('studyInkGoal', v);
+          renderDetail(); }
+      });
+
+      // ── Init ──
+      renderOverview();
+      renderOverviewStats();
+      updateUserButton();
+    })();
+  </script>
+</body>
+</html>
